@@ -1,5 +1,10 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
+import Login from './Components/Login';
+import TodoInput from './Components/TodoInput';
+import TodoList from './Components/TodoList';
+import LogoutButton from './Components/LogoutButton'
+
 import './App.css';
 
 function App() {
@@ -46,7 +51,6 @@ function App() {
     }
   }
 
-  // Effect 1: Auth listener (runs once)
   useEffect(() => {
     async function getInitialSession() {
       const { data, error } = await supabase.auth.getSession();
@@ -70,7 +74,6 @@ function App() {
     };
   }, []);
 
-  // Effect 2: Fetch todos when user changes (runs when user logs in/out)
   useEffect(() => {
     if (user) {
       setLoading(true);
@@ -142,63 +145,37 @@ function App() {
 
   return (
     <div className="App">
-      <header className="App-header">
-        {!user ? (
-          <div>
-            <input
-              type='email'
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            ></input>
-            <input
-              type='password'
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            ></input>
-            <button onClick={authMode === 'login' ? signIn : signUp}>
-              {authMode === "login" ? "Login" : "Signup"}
-            </button>
-            <p>
-              {authMode === 'login' ? "Don't have an account?" : "Already have an account"}
-              <span onClick={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')}>
-                {authMode === 'login' ? 'signup' : 'Login'}
-              </span>
-            </p>
-          </div>
-        ) : (
-          <>
-            <h1>My Todos</h1>
-            <div>
-              <input
-                type='text'
-                value={newTask}
-                onChange={(e) => setNewTask(e.target.value)}
-                placeholder='Enter a new task'
-              />
-              <button onClick={addTodo}>Add Todo</button>
-            </div>
-            {loading ? (
-              <p>Loading...</p>
-            ) : (
-              <ul>
-                {todos.map((todo) => (
-                  <li key={todo.id}>
-                    <span className={todo.is_complete ? 'completed' : ''}>
-                      {todo.task} - {todo.is_complete ? 'Done' : 'Pending'}
-                    </span>
-                    <button onClick={() => toggleComplete([todo.id, todo.is_complete])}>
-                      {todo.is_complete ? 'Undo' : 'Complete'}
-                    </button>
-                    <button onClick={() => deleteTodo(todo.id)}>Delete</button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <button onClick={async () => await supabase.auth.signOut()}>Logout</button>
-          </>
-        )}
-      </header>
-    </div>
+    <header className="App-header">
+      {!user ? (
+        <Login
+          authMode={authMode}
+          setAuthMode={setAuthMode}
+          email={email}
+          setEmail={setEmail}
+          password={password}
+          setPassword={setPassword}
+          signIn={signIn}
+          signUp={signUp}
+        />
+      ) : (
+        <>
+          <h1>My Todos</h1>
+          <TodoInput
+            newTask={newTask}
+            setNewTask={setNewTask}
+            addTodo={addTodo}
+          />
+          <TodoList
+            todos={todos}
+            loading={loading}
+            toggleComplete={toggleComplete}
+            deleteTodo={deleteTodo}
+          />
+          <LogoutButton />
+        </>
+      )}
+    </header>
+  </div>
   );
 }
 
